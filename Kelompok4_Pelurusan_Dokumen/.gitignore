@@ -1,0 +1,9 @@
+# bukan bagian program inti (disimpan lokal saja)
+laporan/
+presentasi/
+hasil/demovideo.png
+
+# artefak Python
+__pycache__/
+*.pyc
+.pytest_cache/
