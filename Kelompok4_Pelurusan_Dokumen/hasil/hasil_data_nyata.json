@@ -1,0 +1,866 @@
+{
+  "catatan": "Foto asli tanpa scan datar/ground truth: tidak ada PSNR/MSE. Penilaian visual oleh tim (hasil/lembar_penilaian_tim.csv). Rasio hasil adalah asumsi pengguna.",
+  "pengujian": "Pengujian 2 - foto asli",
+  "metode": "LU partial pivoting, normalisasi Hartley, interpolasi bilinear, sudut manual",
+  "uji_sensitivitas": {
+    "sigma_px": 2.0,
+    "percobaan": 200,
+    "seed": 20261219
+  },
+  "foto": [
+    {
+      "key": "sampul_1",
+      "file": "foto_sampul_1_tilt_kecil.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "kecil",
+      "foto_px": [
+        1080,
+        1331
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          97.0,
+          108.0
+        ],
+        [
+          848.0,
+          82.0
+        ],
+        [
+          888.0,
+          1235.0
+        ],
+        [
+          95.0,
+          1225.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 751.4499317985197,
+        "kanan": 1153.6936335093471,
+        "bawah": 793.063049195964,
+        "kiri": 1117.0017905088603
+      },
+      "rasio_kedalaman": 1.089547754868475,
+      "rasio_sisi_terbesar": 1.055377099173923,
+      "residual_l2": 7.28021923224409e-16,
+      "cond1_A_tanpa_normalisasi": 3798060.9536276017,
+      "cond1_A_hartley": 13.242700644186792,
+      "selisih_maks_H_LU_vs_Gauss": 1.734723475976807e-17,
+      "selisih_rel_maks_H_vs_opencv": 1.1266692865178617e-14,
+      "waktu_solve_ms": 0.984199985396117,
+      "waktu_warp_s": 0.3859902000112925,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.9692255277639457,
+        1.0157557329240463,
+        1.1022858931347308,
+        1.0490778440528366
+      ],
+      "skala_min": 0.9692255277639457,
+      "skala_maks": 1.1022858931347308,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1324127544039424,
+      "pergeseran_maks_rata2_px_foto": 4.010684217470939,
+      "amplifikasi_rms": 1.0662063772019712
+    },
+    {
+      "key": "sampul_2",
+      "file": "foto_sampul_2_tilt_sedang.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "sedang",
+      "foto_px": [
+        1080,
+        997
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          157.0,
+          250.0
+        ],
+        [
+          590.0,
+          37.0
+        ],
+        [
+          960.0,
+          690.0
+        ],
+        [
+          492.0,
+          945.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 482.55362396318196,
+        "kanan": 750.539139552362,
+        "bawah": 532.962475226915,
+        "kiri": 771.5244649393823
+      },
+      "rasio_kedalaman": 1.1358727068058048,
+      "rasio_sisi_terbesar": 1.1044626933888266,
+      "residual_l2": 3.510833468576701e-16,
+      "cond1_A_tanpa_normalisasi": 3409307.783571377,
+      "cond1_A_hartley": 13.38113675904862,
+      "selisih_maks_H_LU_vs_Gauss": 5.684341886080802e-14,
+      "selisih_rel_maks_H_vs_opencv": 2.829905863548181e-15,
+      "waktu_solve_ms": 0.8506000158376992,
+      "waktu_warp_s": 0.3902358000050299,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.6488069642326816,
+        0.6235442927686623,
+        0.7224511946088445,
+        0.7548519913286436
+      ],
+      "skala_min": 0.6235442927686623,
+      "skala_maks": 0.7548519913286436,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.122163386836565,
+      "pergeseran_maks_rata2_px_foto": 4.005141047395679,
+      "amplifikasi_rms": 1.0610816934182825
+    },
+    {
+      "key": "sampul_3",
+      "file": "foto_sampul_3_tilt_sedang_vinyet.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "sedang",
+      "foto_px": [
+        1080,
+        943
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          117.0,
+          150.0
+        ],
+        [
+          966.0,
+          178.0
+        ],
+        [
+          805.0,
+          897.0
+        ],
+        [
+          237.0,
+          893.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 849.4615941877537,
+        "kanan": 736.8052659963826,
+        "bawah": 568.0140843324222,
+        "kiri": 752.6280621927407
+      },
+      "rasio_kedalaman": 1.5339652255547196,
+      "rasio_sisi_terbesar": 1.4954938928778716,
+      "residual_l2": 2.220446049250313e-16,
+      "cond1_A_tanpa_normalisasi": 3127251.8597617173,
+      "cond1_A_hartley": 12.994100585393404,
+      "selisih_maks_H_LU_vs_Gauss": 0.0,
+      "selisih_rel_maks_H_vs_opencv": 1.4401369538314864e-14,
+      "waktu_solve_ms": 0.6989999965298921,
+      "waktu_warp_s": 0.3886648000043351,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        1.0881915017244503,
+        1.040119551578627,
+        0.5727723592621754,
+        0.5903364056953366
+      ],
+      "skala_min": 0.5727723592621754,
+      "skala_maks": 1.0881915017244503,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1094409385894655,
+      "pergeseran_maks_rata2_px_foto": 3.987614829010676,
+      "amplifikasi_rms": 1.0547204692947327
+    },
+    {
+      "key": "sampul_4",
+      "file": "foto_sampul_4_tilt_besar_punggung.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "besar",
+      "foto_px": [
+        1080,
+        1601
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          252.0,
+          100.0
+        ],
+        [
+          803.0,
+          333.0
+        ],
+        [
+          900.0,
+          1385.0
+        ],
+        [
+          268.0,
+          1535.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 598.2390826417144,
+        "kanan": 1056.4624934184837,
+        "bawah": 649.5567719606963,
+        "kiri": 1435.0891958341822
+      },
+      "rasio_kedalaman": 1.6323819542555351,
+      "rasio_sisi_terbesar": 1.3583910501077463,
+      "residual_l2": 3.8459253727671276e-16,
+      "cond1_A_tanpa_normalisasi": 4515743.106280585,
+      "cond1_A_hartley": 15.992094233642106,
+      "selisih_maks_H_LU_vs_Gauss": 1.4210854715202004e-13,
+      "selisih_rel_maks_H_vs_opencv": 2.4815240119750503e-15,
+      "waktu_solve_ms": 0.7991999736987054,
+      "waktu_warp_s": 0.5150837000110187,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        1.0256229395413334,
+        0.662390877973153,
+        0.8227406511136724,
+        1.381487730993065
+      ],
+      "skala_min": 0.662390877973153,
+      "skala_maks": 1.381487730993065,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.365447114772896,
+      "pergeseran_maks_rata2_px_foto": 4.343887463026173,
+      "amplifikasi_rms": 1.182723557386448
+    },
+    {
+      "key": "sampul_5",
+      "file": "foto_sampul_5_tilt_besar.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "besar",
+      "foto_px": [
+        1080,
+        1039
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          267.0,
+          138.0
+        ],
+        [
+          797.0,
+          107.0
+        ],
+        [
+          925.0,
+          856.0
+        ],
+        [
+          135.0,
+          829.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 530.9058296911045,
+        "kanan": 759.858539466393,
+        "bawah": 790.4612577476521,
+        "kiri": 703.4948471737373
+      },
+      "rasio_kedalaman": 1.6243918064384293,
+      "rasio_sisi_terbesar": 1.4888916518538966,
+      "residual_l2": 2.7194799110210365e-16,
+      "cond1_A_tanpa_normalisasi": 3028032.859994787,
+      "cond1_A_hartley": 12.636456202162616,
+      "selisih_maks_H_LU_vs_Gauss": 0.0,
+      "selisih_rel_maks_H_vs_opencv": 1.3619797278461547e-15,
+      "waktu_solve_ms": 0.9105000062845647,
+      "waktu_warp_s": 0.39004970001406036,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.529928525531698,
+        0.5870399033413164,
+        1.0971183810534977,
+        0.9417785777466398
+      ],
+      "skala_min": 0.529928525531698,
+      "skala_maks": 1.0971183810534977,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1111057503243837,
+      "pergeseran_maks_rata2_px_foto": 3.9963501265947423,
+      "amplifikasi_rms": 1.0555528751621919
+    },
+    {
+      "key": "sampul_6",
+      "file": "foto_sampul_6_tilt_besar_sudut_rendah.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "besar",
+      "foto_px": [
+        1080,
+        736
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          303.0,
+          70.0
+        ],
+        [
+          800.0,
+          42.0
+        ],
+        [
+          950.0,
+          548.0
+        ],
+        [
+          160.0,
+          572.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 497.7881075317087,
+        "kanan": 527.7650992629202,
+        "bawah": 790.3644728857694,
+        "kiri": 521.9703056688187
+      },
+      "rasio_kedalaman": 1.6429997148560023,
+      "rasio_sisi_terbesar": 1.5877528227920226,
+      "residual_l2": 1.9229626863835638e-16,
+      "cond1_A_tanpa_normalisasi": 2461357.0449205623,
+      "cond1_A_hartley": 14.203846428242297,
+      "selisih_maks_H_LU_vs_Gauss": 4.263256414560601e-14,
+      "selisih_rel_maks_H_vs_opencv": 1.001596418202222e-15,
+      "waktu_solve_ms": 0.7260999991558492,
+      "waktu_warp_s": 0.376517500000773,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.4298476736822987,
+        0.44667064927249345,
+        0.90525477258342,
+        0.8516698999368243
+      ],
+      "skala_min": 0.4298476736822987,
+      "skala_maks": 0.90525477258342,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1275654376935456,
+      "pergeseran_maks_rata2_px_foto": 4.030147125677217,
+      "amplifikasi_rms": 1.0637827188467728
+    },
+    {
+      "key": "sampul_7",
+      "file": "foto_sampul_7_tilt_sangat_besar.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "sangat besar",
+      "foto_px": [
+        1065,
+        1920
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          120.0,
+          468.0
+        ],
+        [
+          750.0,
+          55.0
+        ],
+        [
+          832.0,
+          1757.0
+        ],
+        [
+          85.0,
+          1655.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 753.305382962315,
+        "kanan": 1703.974178208109,
+        "bawah": 753.9316945188071,
+        "kiri": 1187.5158946304678
+      },
+      "rasio_kedalaman": 1.7222627513278015,
+      "rasio_sisi_terbesar": 1.4349064176007118,
+      "residual_l2": 5.20740757162067e-16,
+      "cond1_A_tanpa_normalisasi": 4778068.174359366,
+      "cond1_A_hartley": 16.57726139356737,
+      "selisih_maks_H_LU_vs_Gauss": 1.7053025658242404e-13,
+      "selisih_rel_maks_H_vs_opencv": 4.858411868445119e-16,
+      "waktu_solve_ms": 1.0984999826177955,
+      "waktu_warp_s": 0.4069110999989789,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.7425826727586036,
+        1.2548469535382076,
+        1.6783940939517326,
+        0.9060630341728856
+      ],
+      "skala_min": 0.7425826727586036,
+      "skala_maks": 1.6783940939517326,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.393994485299805,
+      "pergeseran_maks_rata2_px_foto": 4.452262085973875,
+      "amplifikasi_rms": 1.1969972426499025
+    },
+    {
+      "key": "sampul_8",
+      "file": "foto_sampul_8_tilt_ekstrem.jpg",
+      "kelompok": "sampul",
+      "kemiringan_label": "ekstrem",
+      "foto_px": [
+        1026,
+        1920
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          98.0,
+          495.0
+        ],
+        [
+          598.0,
+          58.0
+        ],
+        [
+          651.0,
+          1822.0
+        ],
+        [
+          65.0,
+          1700.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.68,
+      "hasil_px": [
+        748,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 664.0549676043393,
+        "kanan": 1764.7960222076658,
+        "bawah": 598.5649505275096,
+        "kiri": 1205.451782528028
+      },
+      "rasio_kedalaman": 1.7467687164479608,
+      "rasio_sisi_terbesar": 1.4640121220830602,
+      "residual_l2": 1.1551122306821434e-15,
+      "cond1_A_tanpa_normalisasi": 4680488.141397681,
+      "cond1_A_hartley": 18.525152683892266,
+      "selisih_maks_H_LU_vs_Gauss": 0.0,
+      "selisih_rel_maks_H_vs_opencv": 1.2761742126177572e-15,
+      "waktu_solve_ms": 0.9562000050209463,
+      "waktu_warp_s": 0.4243729999870993,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.6605830394189617,
+        1.1492206037768884,
+        1.5250375855556297,
+        0.7986293861784642
+      ],
+      "skala_min": 0.6605830394189617,
+      "skala_maks": 1.5250375855556297,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.6576314918354513,
+      "pergeseran_maks_rata2_px_foto": 4.943268769479901,
+      "amplifikasi_rms": 1.3288157459177257
+    },
+    {
+      "key": "halaman_1",
+      "file": "foto_halaman382_1_tilt_kecil_bayangan.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "kecil",
+      "foto_px": [
+        540,
+        684
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          60.0,
+          30.0
+        ],
+        [
+          470.0,
+          12.0
+        ],
+        [
+          472.0,
+          676.0
+        ],
+        [
+          92.0,
+          676.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.62,
+      "hasil_px": [
+        682,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 410.39493174258376,
+        "kanan": 664.0030120413611,
+        "bawah": 380.0,
+        "kiri": 646.7920840579297
+      },
+      "rasio_kedalaman": 1.1091575688447126,
+      "rasio_sisi_terbesar": 1.0799866624804837,
+      "residual_l2": 4.710277376051325e-16,
+      "cond1_A_tanpa_normalisasi": 2114569.4259370896,
+      "cond1_A_hartley": 14.307352170643298,
+      "selisih_maks_H_LU_vs_Gauss": 3.552713678800501e-14,
+      "selisih_rel_maks_H_vs_opencv": 7.73584023897383e-15,
+      "waktu_solve_ms": 1.3065999955870211,
+      "waktu_warp_s": 0.3649534000142012,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.61019489854568,
+        0.6358752399757027,
+        0.565530914252338,
+        0.5443547836359277
+      ],
+      "skala_min": 0.5443547836359277,
+      "skala_maks": 0.6358752399757027,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1797323831125857,
+      "pergeseran_maks_rata2_px_foto": 4.053145429587325,
+      "amplifikasi_rms": 1.0898661915562928
+    },
+    {
+      "key": "halaman_2",
+      "file": "foto_halaman382_2_tilt_sedang_atas_mepe.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "sedang",
+      "foto_px": [
+        540,
+        877
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          105.0,
+          5.0
+        ],
+        [
+          465.0,
+          100.0
+        ],
+        [
+          520.0,
+          760.0
+        ],
+        [
+          100.0,
+          865.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.6,
+      "hasil_px": [
+        660,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 372.3237838226293,
+        "kanan": 662.2877018335763,
+        "bawah": 432.92609068985433,
+        "kiri": 860.0145347608958
+      },
+      "rasio_kedalaman": 1.552124798278644,
+      "rasio_sisi_terbesar": 1.2985512676438093,
+      "residual_l2": 8.08254562088053e-16,
+      "cond1_A_tanpa_normalisasi": 2479088.3566290634,
+      "cond1_A_hartley": 16.057746803423736,
+      "selisih_maks_H_LU_vs_Gauss": 5.950795411990839e-14,
+      "selisih_rel_maks_H_vs_opencv": 1.829647544581892e-14,
+      "waktu_solve_ms": 1.0043999936897308,
+      "waktu_warp_s": 0.40825380000751466,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.6694166137249926,
+        0.4652051614550689,
+        0.5836042677048163,
+        0.8995690201155933
+      ],
+      "skala_min": 0.4652051614550689,
+      "skala_maks": 0.8995690201155933,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.2946233522973767,
+      "pergeseran_maks_rata2_px_foto": 4.228483229437565,
+      "amplifikasi_rms": 1.1473116761486883
+    },
+    {
+      "key": "halaman_3",
+      "file": "foto_halaman382_3_tilt_sedang.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "sedang",
+      "foto_px": [
+        540,
+        808
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          60.0,
+          95.0
+        ],
+        [
+          470.0,
+          0.0
+        ],
+        [
+          500.0,
+          790.0
+        ],
+        [
+          45.0,
+          780.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.62,
+      "hasil_px": [
+        682,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 420.86221023037933,
+        "kanan": 790.5694150420949,
+        "bawah": 455.1098768429444,
+        "kiri": 685.1642138932826
+      },
+      "rasio_kedalaman": 1.2853180638811845,
+      "rasio_sisi_terbesar": 1.1538393264147178,
+      "residual_l2": 3.1401849173675503e-16,
+      "cond1_A_tanpa_normalisasi": 2333711.3679128587,
+      "cond1_A_hartley": 14.997169091987358,
+      "selisih_maks_H_LU_vs_Gauss": 2.1316282072803006e-14,
+      "selisih_rel_maks_H_vs_opencv": 7.479397218527292e-16,
+      "waktu_solve_ms": 1.035199995385483,
+      "waktu_warp_s": 0.359023500001058,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.5430597594379769,
+        0.6712665917167014,
+        0.7913407699747476,
+        0.6258035683414145
+      ],
+      "skala_min": 0.5430597594379769,
+      "skala_maks": 0.7913407699747476,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.202656800809685,
+      "pergeseran_maks_rata2_px_foto": 4.097869091995353,
+      "amplifikasi_rms": 1.1013284004048425
+    },
+    {
+      "key": "halaman_4",
+      "file": "foto_halaman382_4_tilt_besar.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "besar",
+      "foto_px": [
+        540,
+        645
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          75.0,
+          108.0
+        ],
+        [
+          335.0,
+          10.0
+        ],
+        [
+          510.0,
+          552.0
+        ],
+        [
+          112.0,
+          608.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.62,
+      "hasil_px": [
+        682,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 277.8560778532656,
+        "kanan": 569.5515779979896,
+        "bawah": 401.9203901271992,
+        "kiri": 501.36713095295744
+      },
+      "rasio_kedalaman": 1.6876655740649271,
+      "rasio_sisi_terbesar": 1.44650566304852,
+      "residual_l2": 3.3306690738754696e-16,
+      "cond1_A_tanpa_normalisasi": 1966410.7934262243,
+      "cond1_A_hartley": 15.473161510561889,
+      "selisih_maks_H_LU_vs_Gauss": 0.0,
+      "selisih_rel_maks_H_vs_opencv": 1.4963526382870497e-15,
+      "waktu_solve_ms": 0.6384000007528812,
+      "waktu_warp_s": 0.3104491000121925,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.33403829099804777,
+        0.3967664096791702,
+        0.7323620814455558,
+        0.5692304428938236
+      ],
+      "skala_min": 0.33403829099804777,
+      "skala_maks": 0.7323620814455558,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1913154621597073,
+      "pergeseran_maks_rata2_px_foto": 4.109186090116354,
+      "amplifikasi_rms": 1.0956577310798536
+    },
+    {
+      "key": "halaman_5",
+      "file": "foto_halaman382_5_tilt_besar_resolusi_tinggi.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "besar",
+      "foto_px": [
+        1047,
+        1280
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          510.0,
+          45.0
+        ],
+        [
+          1040.0,
+          320.0
+        ],
+        [
+          700.0,
+          1275.0
+        ],
+        [
+          60.0,
+          935.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.62,
+      "hasil_px": [
+        682,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 597.0971445250764,
+        "kanan": 1013.7184027134952,
+        "bawah": 724.7068372797376,
+        "kiri": 997.2963451251588
+      },
+      "rasio_kedalaman": 1.220589470148627,
+      "rasio_sisi_terbesar": 1.21371680291012,
+      "residual_l2": 5.874748045952207e-16,
+      "cond1_A_tanpa_normalisasi": 3278921.0248776237,
+      "cond1_A_hartley": 14.529189319976664,
+      "selisih_maks_H_LU_vs_Gauss": 2.710505431213761e-20,
+      "selisih_rel_maks_H_vs_opencv": 6.188774833045985e-15,
+      "waktu_solve_ms": 0.6242000090423971,
+      "waktu_warp_s": 0.4246584000065923,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.8078546479225424,
+        0.8149081666243536,
+        1.089400718157017,
+        1.0779753986403777
+      ],
+      "skala_min": 0.8078546479225424,
+      "skala_maks": 1.089400718157017,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.1906235982353905,
+      "pergeseran_maks_rata2_px_foto": 4.02761311319386,
+      "amplifikasi_rms": 1.0953117991176953
+    },
+    {
+      "key": "halaman_6",
+      "file": "foto_halaman382_6_tilt_ekstrem.jpg",
+      "kelompok": "halaman",
+      "kemiringan_label": "ekstrem",
+      "foto_px": [
+        1080,
+        1920
+      ],
+      "sudut_tl_tr_br_bl_px": [
+        [
+          240.0,
+          285.0
+        ],
+        [
+          935.0,
+          265.0
+        ],
+        [
+          1058.0,
+          1470.0
+        ],
+        [
+          35.0,
+          1425.0
+        ]
+      ],
+      "rasio_hasil_asumsi": 0.62,
+      "hasil_px": [
+        682,
+        1100
+      ],
+      "panjang_sisi_px": {
+        "atas": 695.2877102322462,
+        "kanan": 1211.2613260564378,
+        "bawah": 1023.9892577561544,
+        "kiri": 1158.2853707096538
+      },
+      "rasio_kedalaman": 1.556939862978939,
+      "rasio_sisi_terbesar": 1.4727561593374237,
+      "residual_l2": 4.965068306494546e-16,
+      "cond1_A_tanpa_normalisasi": 4399124.056153239,
+      "cond1_A_hartley": 13.999337112735487,
+      "selisih_maks_H_LU_vs_Gauss": 3.410605131648481e-13,
+      "selisih_rel_maks_H_vs_opencv": 6.9732253705384275e-15,
+      "waktu_solve_ms": 0.9500999876763672,
+      "waktu_warp_s": 0.36688439999124967,
+      "skala_lokal_di_sudut_hasil_foto_px_per_hasil_px": [
+        0.8309244625218267,
+        0.8863810831923871,
+        1.614244475672251,
+        1.4674233834679498
+      ],
+      "skala_min": 0.8309244625218267,
+      "skala_maks": 1.614244475672251,
+      "deteksi_otomatis": "gagal",
+      "sensitivitas_sigma_px": 2.0,
+      "pergeseran_rms_px_foto": 2.152753454314578,
+      "pergeseran_maks_rata2_px_foto": 4.037762969158051,
+      "amplifikasi_rms": 1.076376727157289
+    }
+  ]
+}
