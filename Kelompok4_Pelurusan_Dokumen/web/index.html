@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelurusan perspektif dokumen · Gauss &amp; LU</title>
+<style>
+:root{
+  --bg:#f7f7f4; --panel:#ffffff; --ink:#17191c; --muted:#5d6369; --rule:#dadad3;
+  --accent:#b8420f; --on-accent:#fff; --warn:#9b2c1d; --ok:#2d6a4f;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,Menlo,monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#121315;--panel:#1a1c1f;--ink:#e8e8e4;--muted:#9aa0a6;--rule:#33363b;--accent:#ef7d46;--on-accent:#1a0d05;--warn:#f08a7c;--ok:#7bc79d}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+/* ---------- bilah atas ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px;
+  max-width:1360px;margin:0 auto;padding:18px 20px 0}
+.brand h1{font-size:17px;font-weight:650;letter-spacing:-.005em}
+.brand p{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.rule{height:1px;background:var(--rule);max-width:1320px;margin:0 auto}
+
+/* ---------- kerangka ---------- */
+.shell{display:grid;grid-template-columns:276px minmax(0,1fr);gap:0 36px;max-width:1360px;margin:0 auto;padding:0 20px 56px}
+.rail{padding-top:6px}
+.rail summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:600;border-bottom:1px solid var(--rule)}
+.rail summary::-webkit-details-marker{display:none}
+.rail summary::after{content:"+";float:right;color:var(--muted)}
+.rail details[open] summary::after{content:"–"}
+@media (min-width:900px){.rail summary{display:none}}
+.sec{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
+.sec-h{display:flex;gap:8px;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.sec-h i{font-style:normal;font-family:var(--mono);letter-spacing:0}
+.field{display:block;margin-top:10px}
+.field>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+select,input[type=number],input[type=text]{width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:7px 9px;min-height:36px}
+input[type=file]{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 14px;border:1px solid var(--ink);border-radius:3px;background:transparent;cursor:pointer;font-weight:550}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.solid:hover{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.quiet{border-color:var(--rule);font-weight:450}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.opt{display:grid;grid-template-columns:18px 1fr;gap:0 8px;padding:7px 0;cursor:pointer;align-items:start}
+.opt input{margin:4px 0 0}
+.opt b{font-weight:600}
+.opt small{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.35}
+.chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;cursor:pointer}
+.chk input{margin-top:4px}
+.members{font-size:12.5px;color:var(--muted);padding-top:14px;line-height:1.55}
+.members b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+/* ---------- isi ---------- */
+main{min-width:0;padding-top:6px}
+.panel[hidden]{display:none}
+.block{padding:20px 0 24px;border-bottom:1px solid var(--rule)}
+.block:last-child{border-bottom:0}
+.block>h2{font-size:15px;font-weight:650;margin-bottom:4px}
+.block>.lede{color:var(--muted);font-size:13.5px;margin-bottom:14px;max-width:70ch}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden;max-width:100%}
+.seg button{background:none;border:0;border-right:1px solid var(--ink);padding:7px 14px;cursor:pointer;min-height:36px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:disabled{opacity:.4;cursor:default}
+.notice{margin:12px 0 0;padding:8px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:13.5px;max-width:78ch}
+.notice[data-kind=err]{border-left-color:var(--warn)}
+.notice:empty{display:none}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;margin-top:14px;align-items:start}
+.stage{position:relative;line-height:0;border:1px solid var(--rule);background:repeating-conic-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.stage canvas{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair}
+.stage canvas.grab{cursor:grabbing}
+.cap{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.coords{border-collapse:collapse;width:100%}
+.coords th{font-weight:500;font-size:12px;color:var(--muted);text-align:left;padding:0 0 4px}
+.coords td{padding:3px 0;vertical-align:middle}
+.coords td:first-child{padding-right:8px;font-size:13px;white-space:nowrap}
+.coords td:first-child b{font-family:var(--mono);display:inline-block;width:1.2em;color:var(--accent)}
+.coords input{font-family:var(--mono);padding:5px 7px;min-height:34px;width:100%;appearance:textfield;-moz-appearance:textfield}
+.coords input::-webkit-inner-spin-button,.coords input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.coords td+td{padding-left:6px}
+.result{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,1fr);gap:26px;margin-top:14px;align-items:start}
+.result .stage canvas{cursor:default}
+.empty{display:none;line-height:1.5;padding:28px 18px;color:var(--muted);font-size:14px}
+[data-state=fail] .stage canvas{display:none}
+[data-state=fail] .empty{display:block}
+dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;font-size:13.5px}
+dl.kv dt,dl.kv dd{margin:0;padding:6px 0;border-bottom:1px solid var(--rule)}
+dl.kv dt{color:var(--muted);padding-right:16px}
+dl.kv dd{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.scroll{overflow-x:auto;max-width:100%}
+.tbl{border-collapse:collapse;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:3px 9px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}
+.tbl th{font-weight:500;color:var(--muted)}
+.tbl th:first-child,.tbl td.l{text-align:left}
+.tbl .z{color:var(--muted);opacity:.5}
+.tbl .hi{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tbl .piv{background:var(--accent);color:var(--on-accent)}
+.tbl .ok{color:var(--ok)} .tbl .bad{color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:18px 36px;justify-content:start}
+.stepper{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 12px}
+.stepper input[type=range]{width:min(260px,100%);accent-color:var(--accent)}
+.result.busy .stage{opacity:.55;transition:opacity .15s}
+.term{margin:8px 0 0;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:3px;overflow-x:auto;font:12.5px/1.55 var(--mono);white-space:pre-wrap}
+.term:empty{display:none}
+.thumbs img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.thumbs figure{margin:0}
+.thumbs canvas{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+.thumbs figcaption{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.3}
+.tests{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px}
+.tests li{display:grid;grid-template-columns:2.2em 1fr;padding:5px 0;border-bottom:1px solid var(--rule)}
+.tests .ok{color:var(--ok);font-weight:700} .tests .bad{color:var(--warn);font-weight:700}
+.tests small{display:block;color:var(--muted);font-family:var(--mono);font-size:12px}
+
+/* ---------- uraian rumus ---------- */
+.prose{max-width:82ch}
+.prose h3{font-size:14px;font-weight:650;margin:26px 0 6px}
+.prose h3:first-child{margin-top:0}
+.prose p{margin:8px 0}
+.prose pre{margin:10px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:3px;overflow-x:auto;font:13px/1.65 var(--mono)}
+.prose code{font:12.5px var(--mono);background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 4px;border-radius:2px}
+.prose table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0}
+.prose th,.prose td{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule)}
+.prose th{font-weight:550;color:var(--muted);font-size:12px}
+.prose td:first-child{font-family:var(--mono);font-size:12.5px}
+
+/* ---------- responsif ---------- */
+@media (max-width:1100px){
+  .editor{grid-template-columns:1fr}
+  .coords{max-width:420px}
+}
+@media (max-width:899px){
+  .shell{grid-template-columns:1fr;padding:0 16px 40px}
+  .top{padding:14px 16px 0}
+  .rail{padding-top:0}
+  .rail .sec:first-of-type{border-top:0}
+  .result{grid-template-columns:1fr}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .sec-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:24px}
+  .members{padding-bottom:6px}
+}
+@media (max-width:560px){
+  body{font-size:15px}
+  input[type=number],input[type=text],select{font-size:16px}
+  .seg{display:flex;width:100%} .seg button{flex:1;padding:7px 6px}
+  .btn{flex:1 1 auto}
+  .block{padding:16px 0 20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <h1>Pelurusan perspektif dokumen</h1>
+      <p>Komputasi Numerik · Topik 3 · Kelompok 4 — SPL homografi 8×8 dengan Eliminasi Gauss dan Dekomposisi LU · seluruh hitungan dijalankan program Python</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Bagian aplikasi">
+      <button class="tab" role="tab" id="t-demo" aria-controls="p-demo" aria-selected="true">Demo</button>
+      <button class="tab" role="tab" id="t-spl" aria-controls="p-spl" aria-selected="false">Rincian SPL</button>
+      <button class="tab" role="tab" id="t-rumus" aria-controls="p-rumus" aria-selected="false">Rumus ke algoritma</button>
+      <button class="tab" role="tab" id="t-uji" aria-controls="p-uji" aria-selected="false">Pengujian</button>
+    </nav>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<div class="shell">
+  <aside class="rail" aria-label="Pengaturan">
+    <details id="railbox" open>
+      <summary>Pengaturan: foto, penyelesai SPL, ukuran hasil</summary>
+      <div class="sec-group">
+        <section class="sec">
+          <h2 class="sec-h"><i>01</i> Foto</h2>
+          <label class="field" style="margin-top:0"><span>Contoh bawaan</span><select id="sample"></select></label>
+          <div class="actions" style="margin-top:10px">
+            <label class="btn quiet" for="file" style="width:100%">Unggah foto sendiri…</label>
+            <input type="file" id="file" accept="image/*">
+          </div>
+          <p class="cap" id="photo-info"></p>
+        </section>
+
+        <section class="sec">
+          <h2 class="sec-h"><i>02</i> Penyelesai SPL</h2>
+          <label class="opt"><input type="radio" name="method" value="lu" checked><b>LU</b><small>P·A = L·U dengan partial pivoting</small></label>
+          <label class="opt"><input type="radio" name="method" value="gauss"><b>Gauss</b><small>eliminasi + back substitution, partial pivoting</small></label>
+          <label class="opt"><input type="radio" name="method" value="gauss_naive"><b>Gauss naif</b><small>tanpa pivoting; dipakai untuk melihat kegagalan</small></label>
+          <label class="opt"><input type="radio" name="method" value="lu_naive"><b>LU naif</b><small>tanpa pivoting</small></label>
+          <label class="chk"><input type="checkbox" id="norm"><span>Normalisasi koordinat (Hartley)<br><span class="muted small">memperbaiki kondisi matriks A</span></span></label>
+          <label class="field"><span>Interpolasi</span>
+            <select id="interp"><option value="bilinear">bilinear</option><option value="nearest">nearest</option></select></label>
+        </section>
+
+        <section class="sec">
+          <h2 class="sec-h"><i>03</i> Ukuran hasil</h2>
+          <label class="field" style="margin-top:0"><span>Rasio lebar / tinggi</span><select id="ratio"></select></label>
+          <label class="field" id="custom-wrap" hidden><span>Rasio kustom</span><input type="number" id="custom" value="0.7" min="0.1" max="5" step="0.01"></label>
+          <label class="field"><span>Tinggi hasil (px)</span><input type="number" id="outh" value="1000" min="200" max="2400" step="50"></label>
+        </section>
+      </div>
+      <div class="members">
+        <b>Anggota</b>
+        Zaidan Arkaan Azharuddya Asshauqi · 241524030<br>
+        Mario Julius Christianto · 241524014<br>
+        Diaz Putri Izzatunnisa · 241524008<br>
+        Muhammad Nabil Syauqi Rasyiq · 241524018
+      </div>
+    </details>
+  </aside>
+
+  <main>
+    <!-- ======================= DEMO ======================= -->
+    <section class="panel" id="p-demo" role="tabpanel" aria-labelledby="t-demo">
+      <div class="block">
+        <h2>Sudut dokumen</h2>
+        <p class="lede">Empat sudut kertas pada foto menjadi masukan SPL. Seret titik pada foto, atau ketik koordinatnya. Urutan: kiri-atas, kanan-atas, kanan-bawah, kiri-bawah.</p>
+        <div class="seg" id="modes" role="group" aria-label="Cara menentukan sudut">
+          <button type="button" data-mode="contoh" aria-pressed="true">Contoh</button>
+          <button type="button" data-mode="auto" aria-pressed="false">Otomatis</button>
+          <button type="button" data-mode="manual" aria-pressed="false">Manual</button>
+        </div>
+        <p class="cap" id="mode-hint"></p>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <div class="editor">
+          <div>
+            <div class="stage"><canvas id="editor" aria-label="Foto dengan empat titik sudut yang dapat diseret"></canvas></div>
+            <p class="cap" id="editor-cap">Titik dapat diseret dengan mouse maupun sentuhan.</p>
+          </div>
+          <div>
+            <table class="coords">
+              <thead><tr><th></th><th>x (px)</th><th>y (px)</th></tr></thead>
+              <tbody id="coords"></tbody>
+            </table>
+            <div class="actions"><button class="btn quiet" id="reset" type="button">Kembalikan</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Hasil</h2>
+        <div class="result" id="result" data-state="ok">
+          <div>
+            <div class="stage"><canvas id="out" aria-label="Hasil pelurusan"></canvas><div class="empty" id="empty"></div></div>
+            <p class="cap" id="out-cap"></p>
+          </div>
+          <div>
+            <dl class="kv" id="metrics"></dl>
+            <div class="actions">
+              <button class="btn solid" id="dl" type="button">Unduh PNG</button>
+              <button class="btn quiet" id="to-spl" type="button">Lihat SPL-nya</button>
+            </div>
+            <h3 class="small muted" style="margin:18px 0 6px;font-weight:600">Homografi H (hasil → foto)</h3>
+            <div class="scroll"><table class="tbl" id="Htab"></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= RINCIAN SPL ======================= -->
+    <section class="panel" id="p-spl" role="tabpanel" aria-labelledby="t-spl" hidden>
+      <div id="spl-body"></div>
+    </section>
+
+    <!-- ======================= RUMUS ======================= -->
+    <section class="panel" id="p-rumus" role="tabpanel" aria-labelledby="t-rumus" hidden>
+      <div class="block prose" id="rumus-body">
+        <h3>Pola yang dipakai: rumus → langkah algoritma → kode</h3>
+        <p>Setiap bagian inti dijelaskan dengan urutan yang sama. Penurunan lengkap beserta contoh angka ada di <code>docs/PENJELASAN_ALGORITMA.md</code>. Halaman ini hanya menampilkan: semua angka dihitung oleh paket Python <code>rektifikasi</code> lewat <code>web/server.py</code>, dan kolom “Kode” di bawah adalah cuplikan dari berkas Python itu.</p>
+
+        <h3>1 · Foto miring menjadi SPL A·h = b</h3>
+        <p>(u, v) = koordinat pada citra hasil (dokumen tegak), (x, y) = koordinat pada foto. Homografi dengan h₃₃ dibakukan = 1 hanya punya 8 bilangan tak diketahui:</p>
+<pre>x = (h₁₁u + h₁₂v + h₁₃) / (h₃₁u + h₃₂v + 1)
+y = (h₂₁u + h₂₂v + h₂₃) / (h₃₁u + h₃₂v + 1)</pre>
+        <p>Rumus ini tidak linier dalam h karena ada pembagian. Lakukan cross-multiplication dengan penyebut; u, v, x, y adalah angka yang diketahui, sehingga yang tersisa linier dalam h:</p>
+<pre>h₁₁u + h₁₂v + h₁₃ − h₃₁·(ux) − h₃₂·(vx) = x
+h₂₁u + h₂₂v + h₂₃ − h₃₁·(uy) − h₃₂·(vy) = y</pre>
+        <p>Satu sudut memberi dua baris, empat sudut memberi matriks 8×8:</p>
+<pre>[ u  v  1  0  0  0  −ux  −vx ] · h = x
+[ 0  0  0  u  v  1  −uy  −vy ] · h = y        h = (h₁₁ h₁₂ h₁₃ h₂₁ h₂₂ h₂₃ h₃₁ h₃₂)ᵀ</pre>
+        <table>
+          <tr><th>Langkah</th><th>Kode</th></tr>
+          <tr><td>untuk tiap sudut i = 1..4</td><td><code>for i in range(4):</code></td></tr>
+          <tr><td>baris-x: [u v 1 0 0 0 −ux −vx | x]</td><td><code>A[2*i] = [u, v, 1, 0, 0, 0, -u*x, -v*x]; b[2*i] = x</code></td></tr>
+          <tr><td>baris-y: [0 0 0 u v 1 −uy −vy | y]</td><td><code>A[2*i+1] = [0, 0, 0, u, v, 1, -u*y, -v*y]; b[2*i+1] = y</code></td></tr>
+        </table>
+        <p class="muted small">Fungsi: <code>build_system</code> di <code>rektifikasi/homography.py</code>.</p>
+
+        <h3>2 · Eliminasi Gauss</h3>
+<pre>pengali      m_ik = a_ik / a_kk                              i = k+1 … n−1
+operasi baris  a_ij ← a_ij − m_ik · a_kj ,  b_i ← b_i − m_ik · b_k
+pivot        p = argmax_{i ≥ k} |a_ik| , tukar baris k ↔ p     (partial pivoting)
+back substitution   x_i = (c_i − Σ_{j&gt;i} u_ij · x_j) / u_ii        i = n−1 … 0</pre>
+        <p>Pivoting wajib pada SPL ini: sudut pertama citra hasil adalah (u, v) = (0, 0), jadi a₀₀ = 0 dan Gauss naif berhenti di langkah pertama padahal solusinya ada. Coba pilih “Gauss naif” di panel Penyelesai SPL.</p>
+        <table>
+          <tr><th>Langkah</th><th>Kode</th></tr>
+          <tr><td>untuk k = 0 … n−2</td><td><code>for k in range(n - 1):</code></td></tr>
+          <tr><td>p = argmax |a_ik|, i ≥ k</td><td><code>p = k + int(np.argmax(np.abs(A[k:, k])))</code></td></tr>
+          <tr><td>tukar baris k ↔ p (juga b)</td><td><code>A[[k, p]] = A[[p, k]]; b[[k, p]] = b[[p, k]]</code></td></tr>
+          <tr><td>pivot ≈ 0 → singular</td><td><code>if abs(A[k, k]) &lt;= thr: raise SingularMatrixError(…)</code></td></tr>
+          <tr><td>m_ik = a_ik / a_kk</td><td><code>m = A[i, k] / A[k, k]</code></td></tr>
+          <tr><td>a_ij ← a_ij − m·a_kj</td><td><code>A[i, k:] -= m * A[k, k:]</code></td></tr>
+          <tr><td>b_i ← b_i − m·b_k, a_ik = 0</td><td><code>b[i] -= m * b[k]; A[i, k] = 0.0</code></td></tr>
+          <tr><td>x_i = (c_i − Σ u_ij x_j) / u_ii, i mundur</td><td><code>for i in range(n-1, -1, -1): x[i] = (y[i] - np.dot(U[i, i+1:], x[i+1:])) / U[i, i]</code></td></tr>
+        </table>
+        <p class="muted small">Threshold singular bersifat relatif: thr = tol · max|A| dengan tol = 10⁻¹². Biaya eliminasi ≈ (2/3)n³, back substitution n².</p>
+
+        <h3>3 · Dekomposisi LU</h3>
+        <p>Satu langkah eliminasi sama dengan mengalikan A dengan matriks elementer M_k = I − m_k·e_kᵀ. Karena invers M_k hanya membalik tanda multiplier dan hasil kali inversnya tidak saling mengganggu, L cukup berisi semua multiplier:</p>
+<pre>P·A = L·U            L_ii = 1 ,  L_ik = m_ik (i &gt; k)
+A·x = b  ⇒  L·y = P·b  (forward substitution),   U·x = y  (back substitution)</pre>
+        <p>Algoritmanya sama dengan Gauss ditambah satu baris: <code>L[i, k] = m</code> (<code>lu_decompose</code>). Saat pivoting menukar baris k ↔ p, multiplier yang sudah tersimpan (kolom 0 … k−1) harus ikut ditukar. Keunggulan LU: A difaktorkan sekali (≈ (2/3)n³), tiap ruas kanan baru hanya n². Itu yang dipakai untuk menghitung A⁻¹ (satu LU + n substitusi).</p>
+
+        <h3>4 · Normalisasi Hartley (opsional)</h3>
+        <p>Kolom A bercampur orde (1, u·v ≈ 10³, u·x ≈ 10⁶) sehingga κ₁(A) ≈ 10⁶–10⁷. Titik dipusatkan dan diskalakan lebih dulu, lalu hasilnya dikembalikan ke piksel:</p>
+<pre>c = rerata titik ,  d = rerata ‖p − c‖ ,  s = √2 / d ,  T = [[s,0,−s·cx],[0,s,−s·cy],[0,0,1]]
+u' = T_t·u ,  x' = T_p·x  →  SPL  →  H'  →  H = T_p⁻¹ · H' · T_t ,  lalu H ← H / H₃₃</pre>
+
+        <h3>5 · Inverse warping dan interpolasi bilinear</h3>
+        <p>Memetakan foto ke hasil meninggalkan lubang. Karena H sudah memetakan hasil → foto, setiap piksel hasil ditanya “warnamu diambil dari foto di mana?”:</p>
+<pre>(q₁, q₂, q₃)ᵀ = H·(u, v, 1)ᵀ ,   x = q₁/q₃ ,   y = q₂/q₃
+x₀ = ⌊x⌋ , y₀ = ⌊y⌋ , α = x − x₀ , β = y − y₀
+f = (1−α)(1−β)·f₀₀ + α(1−β)·f₁₀ + (1−α)β·f₀₁ + αβ·f₁₁</pre>
+
+        <h3>6 · Mutu penyelesaian SPL</h3>
+<pre>residual    ‖A·h − b‖₂
+condition number    κ₁(A) = ‖A‖₁ · ‖A⁻¹‖₁ ,   ‖M‖₁ = max_j Σ_i |m_ij|
+A⁻¹         kolom ke-j = solusi A·z = e_j   (satu LU + n substitusi)</pre>
+
+        <h3>7 · Contoh 3×3 (dihitung langsung oleh linsolve.py)</h3>
+        <div id="contoh"></div>
+      </div>
+    </section>
+
+    <!-- ======================= PENGUJIAN ======================= -->
+    <section class="panel" id="p-uji" role="tabpanel" aria-labelledby="t-uji" hidden>
+      <div class="block">
+        <h2>Self-test aljabar linear</h2>
+        <p class="lede">Pemeriksaan inti numerik yang dijalankan program Python di server. Di bawahnya ada tombol untuk menjalankan seluruh unit test (<code>python -m pytest tests</code>).</p>
+        <button class="btn" id="run-self" type="button">Jalankan self-test</button>
+        <ul class="tests" id="self-out"></ul>
+        <div class="actions" style="margin-top:14px"><button class="btn quiet" id="run-pytest" type="button">Jalankan seluruh unit test (pytest)</button></div>
+        <p class="cap" id="pytest-status"></p>
+        <pre class="term" id="pytest-out"></pre>
+      </div>
+      <div class="block">
+        <h2>Pengujian 1 · data sintetis (ground truth diketahui)</h2>
+        <p class="lede">Sudut = sudut sebenarnya, hasil dibandingkan dengan dokumen asli (PSNR). Gauss dan LU harus identik.</p>
+        <button class="btn" id="run-sint" type="button">Jalankan tiga skenario</button>
+        <p class="cap" id="sint-status"></p>
+        <div class="scroll"><table class="tbl" id="sint-out" style="margin-top:10px"></table></div>
+      </div>
+      <div class="block">
+        <h2>Pivoting dan naif</h2>
+        <p class="lede">Keempat metode pada SPL foto yang sama, dengan dan tanpa normalisasi Hartley.</p>
+        <label class="field" style="max-width:360px;margin-top:0"><span>Foto</span><select id="piv-sample"></select></label>
+        <div class="actions"><button class="btn" id="run-piv" type="button">Bandingkan metode</button></div>
+        <div class="scroll"><table class="tbl" id="piv-out" style="margin-top:12px"></table></div>
+      </div>
+      <div class="block">
+        <h2>Pengujian 2 · foto asli (sudut tersimpan)</h2>
+        <p class="lede">Tanpa ground truth sehingga tidak ada PSNR. Yang diukur: residual SPL, κ₁(A), dan kesesuaian Gauss dengan LU. Kualitas visual dinilai tim.</p>
+        <button class="btn" id="run-nyata" type="button">Luruskan 14 foto asli</button>
+        <p class="cap" id="nyata-status"></p>
+        <div class="scroll"><table class="tbl" id="nyata-out" style="margin-top:10px"></table></div>
+        <div class="thumbs" id="nyata-thumbs"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+<script>
+"use strict";
+/* Halaman ini HANYA menampilkan. Semua hitungan (SPL, Gauss, LU, Hartley, warping, PSNR, uji)
+   dikerjakan paket Python `rektifikasi` lewat web/server.py; di sini hanya memanggil /api/* dan menggambar hasilnya. */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const METHOD_NAME = { lu: "LU", gauss: "Gauss", gauss_naive: "Gauss naif", lu_naive: "LU naif" };
+const CORNER_NAME = ["kiri-atas", "kanan-atas", "kanan-bawah", "kiri-bawah"];
+
+/* ------------------------------------------------------------ util tampilan */
+function fnum(v, d = 5) {
+  if (v === null || v === undefined) return "–";
+  if (v === 0) return "0";
+  if (!isFinite(v)) return String(v);
+  const a = Math.abs(v);
+  return a >= 1e6 || a < 1e-3 ? v.toExponential(d - 2) : String(parseFloat(v.toPrecision(d)));
+}
+const exp = (v, d = 1) => (v === null || v === undefined ? "–" : v.toExponential(d));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clone2 = (c) => c.map((p) => p.slice());
+
+function matrixTable(M, o = {}) {
+  const rows = o.rows, cols = o.cols;
+  let h = '<table class="tbl">';
+  if (cols) h += "<thead><tr>" + (rows ? "<th></th>" : "") + cols.map((c) => `<th>${c}</th>`).join("") + "</tr></thead>";
+  h += "<tbody>";
+  M.forEach((r, i) => {
+    h += "<tr>" + (rows ? `<th>${rows[i]}</th>` : "");
+    r.forEach((v, j) => {
+      const cls = [v === 0 ? "z" : "", o.cls ? o.cls(i, j, v) : ""].filter(Boolean).join(" ");
+      h += `<td class="${cls}">${(o.fmt || fnum)(v)}</td>`;
+    });
+    h += "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+
+/* ------------------------------------------------------------ komunikasi dengan server Python */
+async function api(path, body, signal) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}), signal });
+  return r.json();
+}
+function serverDown() {
+  setNotice("Tidak dapat terhubung ke server Python. Jalankan  python web/server.py  lalu muat ulang halaman ini.", "err");
+}
+async function loadImg(src) {
+  const im = new Image();
+  im.src = src;
+  await im.decode();
+  return im;
+}
+
+/* ------------------------------------------------------------ state */
+const state = { samples: [], sample: null, photoId: null, photo: null, corners: null, home: null, mode: "manual", k: 0, spl: null, splKey: "" };
+
+const el = {
+  sample: $("#sample"), file: $("#file"), ratio: $("#ratio"), custom: $("#custom"), customWrap: $("#custom-wrap"),
+  outh: $("#outh"), interp: $("#interp"), norm: $("#norm"), editor: $("#editor"), out: $("#out"), notice: $("#notice"),
+  coords: $("#coords"), metrics: $("#metrics"), Htab: $("#Htab"), result: $("#result"), empty: $("#empty"),
+  info: $("#photo-info"), hint: $("#mode-hint"), outcap: $("#out-cap"), modes: $("#modes"),
+};
+const method = () => $('input[name="method"]:checked').value;
+const params = (quick = false) => ({
+  id: state.photoId, corners: state.corners, method: method(), normalize: el.norm.checked, interp: el.interp.value,
+  ratio: el.ratio.value, custom: +el.custom.value, out_h: +el.outh.value, quick,
+});
+
+function setNotice(text, kind = "warn") { el.notice.textContent = text; el.notice.dataset.kind = kind; }
+
+/* ------------------------------------------------------------ pemilihan foto */
+function fillSampleSelects() {
+  const groups = {};
+  state.samples.forEach((s) => (groups[s.group] = groups[s.group] || []).push(s));
+  const html = Object.entries(groups).map(([g, list]) => `<optgroup label="${esc(g)}">${list.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join("")}</optgroup>`).join("");
+  el.sample.innerHTML = html + '<option value="" disabled hidden>(foto unggahan)</option>';
+  $("#piv-sample").innerHTML = html;
+}
+
+function buildRatioOptions() {
+  const s = state.sample, o = [];
+  if (s && s.kind === "sintetis") o.push(["doc", "Ukuran dokumen asli (ada PSNR)"]);
+  if (s && s.kind === "nyata") o.push(["sample", `Rasio sampel (${s.aspect})`]);
+  o.push(["side", "Dari panjang sisi pada foto"], ["a4", "Kertas A4"], ["a5", "Kertas A5"], ["letter", "Kertas Letter"], ["kartu", "Kartu (ID-1)"], ["custom", "Kustom…"]);
+  el.ratio.innerHTML = o.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  el.ratio.value = o[0][0];
+  syncRatioUi();
+}
+function syncRatioUi() {
+  el.customWrap.hidden = el.ratio.value !== "custom";
+  el.outh.disabled = el.ratio.value === "doc";
+}
+
+async function selectSample(id) {
+  const s = state.samples.find((x) => x.id === id);
+  if (!s) return;
+  state.sample = s; state.photoId = id;
+  state.photo = { width: s.w, height: s.h, img: await loadImg(`/photo/${id}`) };
+  state.home = clone2(s.corners);
+  state.corners = clone2(s.corners);
+  state.mode = "contoh";
+  el.sample.value = id;
+  el.info.textContent = `${s.w} × ${s.h} px${s.kind === "sintetis" ? " · foto sintetis" : " · foto asli"}`;
+  buildRatioOptions();
+  setNotice("");
+  afterPhotoChange();
+}
+
+async function loadUpload(file) {
+  setNotice("Mengunggah ke server Python…", "info");
+  try {
+    const r = await (await fetch("/api/upload", { method: "POST", body: file })).json();
+    if (!r.ok) return setNotice(r.title, "err");
+    const { id, w, h } = r;
+    state.sample = null; state.photoId = id;
+    state.photo = { width: w, height: h, img: await loadImg(`/photo/${id}`) };
+    state.home = [[.2 * w, .2 * h], [.8 * w, .2 * h], [.8 * w, .8 * h], [.2 * w, .8 * h]];
+    state.corners = clone2(state.home);
+    state.mode = "manual";
+    el.sample.value = "";
+    el.info.textContent = `${file.name} · ${w} × ${h} px${r.scaled ? " (dikecilkan server)" : ""}`;
+    buildRatioOptions();
+    setNotice("Foto unggahan: tarik keempat titik ke sudut kertas, atau coba mode Otomatis.", "info");
+    afterPhotoChange();
+  } catch (e) { serverDown(); }
+}
+
+function afterPhotoChange() {
+  buildView();
+  buildCoordRows();
+  syncModeUi();
+  drawEditor();
+  scheduleRectify(0);
+}
+
+/* ------------------------------------------------------------ mode sudut */
+function syncModeUi() {
+  const s = state.sample;
+  const first = $('[data-mode="contoh"]', el.modes);
+  first.textContent = s ? (s.kind === "sintetis" ? "Ground truth" : "Tersimpan") : "Contoh";
+  first.disabled = !s;
+  $$("button", el.modes).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
+  el.hint.textContent = {
+    contoh: s && s.kind === "sintetis" ? "Sudut dokumen asli yang diproyeksikan dengan homografi kamera sintetis (H_gt)." : "Sudut yang ditandai manual oleh tim saat Pengujian 2.",
+    auto: "Deteksi otomatis (Python): jarak warna terhadap latar, connected component terbesar, lalu empat titik ekstrem. Andal bila latar relatif seragam.",
+    manual: "Seret titik pada foto atau ketik koordinatnya.",
+  }[state.mode];
+}
+async function setMode(m) {
+  if (m === "contoh" && state.home) { state.corners = clone2(state.home); state.mode = "contoh"; setNotice(""); }
+  else if (m === "auto") {
+    setNotice("Server Python mendeteksi sudut…", "info");
+    try {
+      const r = await api("/api/auto", { id: state.photoId });
+      if (r.ok) { state.corners = r.corners; state.mode = "auto"; setNotice(""); }
+      else { state.mode = "manual"; setNotice(`${r.title}: ${r.message}. Pindah ke mode Manual.`); }
+    } catch (e) { return serverDown(); }
+  } else state.mode = "manual";
+  syncModeUi(); syncCoordInputs(); drawEditor(); scheduleRectify(0);
+}
+
+/* ------------------------------------------------------------ editor sudut */
+let view = null; // kanvas foto yang diperkecil agar digambar ulang cepat
+function buildView() {
+  const p = state.photo, s = Math.min(1, 1500 / p.width);
+  view = document.createElement("canvas");
+  view.width = Math.round(p.width * s); view.height = Math.round(p.height * s);
+  const ctx = view.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(p.img, 0, 0, view.width, view.height);
+  el.editor.width = view.width; el.editor.height = view.height;
+}
+function drawEditor() {
+  if (!view) return;
+  const cv = el.editor, ctx = cv.getContext("2d"), k = cv.width / state.photo.width;
+  const cssScale = cv.width / (cv.clientWidth || cv.width);
+  const r = 11 * cssScale, lw = 2.2 * cssScale;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(view, 0, 0);
+  const pts = state.corners.map(([x, y]) => [x * k, y * k]);
+  const path = () => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  path(); ctx.lineWidth = lw * 2.2; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.stroke();
+  path(); ctx.lineWidth = lw; ctx.strokeStyle = accent; ctx.stroke();
+  ctx.font = `600 ${Math.round(13 * cssScale)}px system-ui,sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  pts.forEach(([x, y], i) => {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = accent; ctx.fill();
+    ctx.lineWidth = 2 * cssScale; ctx.strokeStyle = "#fff"; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.fillText(String(i + 1), x, y + 0.5 * cssScale);
+  });
+}
+function buildCoordRows() {
+  el.coords.innerHTML = CORNER_NAME.map((n, i) => `<tr><td><b>${i + 1}</b>${n}</td>
+    <td><input type="number" step="1" inputmode="decimal" data-i="${i}" data-a="0" aria-label="x titik ${i + 1}"></td>
+    <td><input type="number" step="1" inputmode="decimal" data-i="${i}" data-a="1" aria-label="y titik ${i + 1}"></td></tr>`).join("");
+  syncCoordInputs();
+}
+function syncCoordInputs() {
+  $$("input", el.coords).forEach((inp) => { inp.value = (+state.corners[+inp.dataset.i][+inp.dataset.a]).toFixed(1); });
+}
+el.coords.addEventListener("input", (e) => {
+  const t = e.target;
+  if (!(t instanceof HTMLInputElement) || t.value === "" || isNaN(+t.value)) return;
+  state.corners[+t.dataset.i][+t.dataset.a] = +t.value;
+  state.mode = "manual"; syncModeUi(); drawEditor(); scheduleRectify(250);
+});
+
+(function pointerEditor() {
+  const cv = el.editor;
+  let drag = -1, moved = false;
+  const toPhoto = (e) => {
+    const b = cv.getBoundingClientRect(), p = state.photo;
+    return [Math.min(p.width - 1, Math.max(0, (e.clientX - b.left) / b.width * p.width)), Math.min(p.height - 1, Math.max(0, (e.clientY - b.top) / b.height * p.height))];
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    if (!state.corners) return;
+    const b = cv.getBoundingClientRect(), p = state.photo, hit = 26; // px layar
+    let best = -1, bd = hit;
+    state.corners.forEach(([x, y], i) => {
+      const d = Math.hypot(b.left + x / p.width * b.width - e.clientX, b.top + y / p.height * b.height - e.clientY);
+      if (d < bd) { bd = d; best = i; }
+    });
+    if (best < 0) return;
+    drag = best; moved = false; cv.setPointerCapture(e.pointerId); cv.classList.add("grab"); e.preventDefault();
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (drag < 0) return;
+    moved = true;
+    state.corners[drag] = toPhoto(e);
+    if (state.mode !== "manual") { state.mode = "manual"; syncModeUi(); }
+    syncCoordInputs(); drawEditor(); scheduleRectify(80, true); // pratinjau cepat selama menyeret
+  });
+  const end = () => {
+    if (drag >= 0 && moved) scheduleRectify(0, false);        // lepas: hitung ulang penuh
+    drag = -1; cv.classList.remove("grab");
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  window.addEventListener("resize", () => drawEditor());
+})();
+
+/* ------------------------------------------------------------ pelurusan (dihitung server Python) */
+let timer = 0, seq = 0, ctl = null;
+function scheduleRectify(ms, quick = false) { clearTimeout(timer); timer = setTimeout(() => rectify(quick), ms); }
+
+function failResult(r) {
+  el.result.dataset.state = "fail";
+  el.result.classList.remove("busy");
+  el.empty.innerHTML = `<b style="color:var(--ink)">${esc(r.title)}</b>${r.message ? `<br>${esc(r.message)}` : ""}${r.explain ? `<br><br>${esc(r.explain)}` : ""}`;
+  el.metrics.innerHTML = ""; el.Htab.innerHTML = ""; el.outcap.textContent = "";
+  $("#dl").disabled = true; $("#to-spl").disabled = false;
+  if (!$("#p-spl").hidden) renderSpl();
+}
+
+async function rectify(quick = false) {
+  if (!state.photoId || !state.corners) return;
+  const my = ++seq;
+  if (ctl) ctl.abort();
+  ctl = new AbortController();
+  el.result.classList.add("busy");
+  let r;
+  try { r = await api("/api/rectify", params(quick), ctl.signal); }
+  catch (e) { if (e.name === "AbortError") return; el.result.classList.remove("busy"); return serverDown(); }
+  if (my !== seq) return;
+  if (!r.ok) return failResult(r);
+  const im = await loadImg(r.image);
+  if (my !== seq) return;
+  el.out.width = im.naturalWidth; el.out.height = im.naturalHeight;
+  el.out.getContext("2d").drawImage(im, 0, 0);
+  el.result.classList.remove("busy");
+  el.result.dataset.state = "ok";
+  $("#dl").disabled = !!r.quick; $("#to-spl").disabled = false;
+  const m = r.method, row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  el.metrics.innerHTML =
+    row("Metode", METHOD_NAME[m] + (r.normalize ? " + Hartley" : "")) +
+    row("Ukuran hasil", `${r.w} × ${r.h} px`) +
+    row("Residual ‖A·h − b‖₂", exp(r.residual)) +
+    row("κ₁(A)", `${exp(r.cond_raw, 2)}${r.normalize ? ` → ${r.cond_hart.toFixed(1)}` : ""}`) +
+    row("Waktu solve SPL", `${r.t_solve_ms.toFixed(2)} ms`) +
+    row("Waktu warping", `${r.t_warp_s.toFixed(2)} s`) +
+    row(`Selisih maks H (${r.method.startsWith("lu") ? "LU vs Gauss" : "Gauss vs LU"})`, exp(r.delta)) +
+    row("PSNR vs dokumen asli", r.psnr == null ? "–" : `${r.psnr.toFixed(2)} dB`);
+  el.Htab.innerHTML = matrixTable(r.H, { fmt: (v) => fnum(v, 6) }).replace('<table class="tbl">', "").replace("</table>", "");
+  el.outcap.textContent = r.quick ? "Pratinjau cepat (resolusi diperkecil); hasil penuh dihitung saat titik dilepas."
+    : r.psnr == null && state.sample && state.sample.kind === "nyata"
+      ? "Foto asli tidak punya ground truth, jadi tidak ada PSNR; kualitas dinilai secara visual." : "";
+  if (!r.quick && !$("#p-spl").hidden) renderSpl();
+}
+
+$("#dl").addEventListener("click", () => el.out.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "hasil_lurus.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }));
+$("#to-spl").addEventListener("click", () => showTab("spl"));
+$("#reset").addEventListener("click", () => { if (state.home) { state.corners = clone2(state.home); state.mode = state.sample ? "contoh" : "manual"; syncModeUi(); syncCoordInputs(); drawEditor(); scheduleRectify(0); } });
+el.modes.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) setMode(b.dataset.mode); });
+el.sample.addEventListener("change", () => selectSample(el.sample.value));
+el.file.addEventListener("change", () => { if (el.file.files[0]) loadUpload(el.file.files[0]); el.file.value = ""; });
+el.ratio.addEventListener("change", () => { syncRatioUi(); scheduleRectify(0); });
+[el.custom, el.outh].forEach((i) => i.addEventListener("input", () => scheduleRectify(300)));
+[el.interp, el.norm].forEach((i) => i.addEventListener("change", () => scheduleRectify(0)));
+$$('input[name="method"]').forEach((i) => i.addEventListener("change", () => scheduleRectify(0)));
+["dragover", "drop"].forEach((t) => window.addEventListener(t, (e) => {
+  e.preventDefault();
+  if (t === "drop" && e.dataTransfer.files[0] && e.dataTransfer.files[0].type.startsWith("image/")) loadUpload(e.dataTransfer.files[0]);
+}));
+
+/* ------------------------------------------------------------ rincian SPL (jejak dari linsolve.py) */
+async function renderSpl() {
+  const box = $("#spl-body");
+  if (!state.photoId || !state.corners) { box.innerHTML = ""; return; }
+  const p = params(false), key = JSON.stringify(p);
+  if (state.splKey !== key) {
+    box.innerHTML = '<div class="block"><p class="lede">Server Python menyusun dan menyelesaikan SPL…</p></div>';
+    let r;
+    try { r = await api("/api/spl", p); } catch (e) { return serverDown(); }
+    if (JSON.stringify(params(false)) !== key) return;
+    state.spl = r; state.splKey = key; state.k = 0;
+  }
+  const r = state.spl;
+  if (!r.ok) {
+    box.innerHTML = `<div class="block"><h2>Rincian SPL</h2><p><b>${esc(r.title)}</b>${r.message ? `<br>${esc(r.message)}` : ""}</p>${r.explain ? `<p class="lede" style="margin-top:10px">${esc(r.explain)}</p>` : ""}</div>`;
+    return;
+  }
+  const { A, b, trace, L, U, perm, y, h } = r, piv = r.pivoting;
+  const HN = ["h₁₁", "h₁₂", "h₁₃", "h₂₁", "h₂₂", "h₂₃", "h₃₁", "h₃₂"];
+  const rowName = [...Array(8)].map((_, i) => `titik ${(i >> 1) + 1}·${i % 2 ? "y" : "x"}`);
+  state.k = Math.min(state.k, trace.length - 1);
+  const t = trace[state.k], prev = state.k ? trace[state.k - 1].A : A;
+  const cand = prev.slice(state.k).map((row) => Math.abs(row[state.k]));
+
+  box.innerHTML = `
+  <div class="block"><h2>1 · Sistem yang disusun dari empat sudut</h2>
+    <p class="lede">Dihitung oleh <code>build_system</code> (homography.py). Kiri: matriks A (8×8), kanan: vektor b. ${r.normalize ? "Koordinat sudah dinormalisasi (Hartley)." : "Koordinat dalam piksel."} Tiap titik menyumbang baris-x lalu baris-y.</p>
+    <div class="scroll"><div style="display:flex;gap:28px;align-items:flex-start">
+      ${matrixTable(A, { rows: rowName, cols: HN })}
+      ${matrixTable(b.map((v) => [v]), { rows: rowName, cols: ["b"] })}
+    </div></div></div>
+
+  <div class="block"><h2>2 · Eliminasi Gauss, tahap demi tahap</h2>
+    <div class="stepper">
+      <button class="btn quiet" id="k-prev" type="button" ${state.k === 0 ? "disabled" : ""}>Sebelumnya</button>
+      <input type="range" id="k-range" min="0" max="${trace.length - 1}" value="${state.k}" aria-label="Tahap eliminasi">
+      <button class="btn quiet" id="k-next" type="button" ${state.k === trace.length - 1 ? "disabled" : ""}>Berikutnya</button>
+      <span class="mono small">k = ${state.k} dari ${trace.length - 1}</span>
+    </div>
+    <p>Pivot diambil dari baris ${t.pivot_row} (${t.swapped ? `ditukar dengan baris ${state.k}` : "tanpa pertukaran"}); nilai pivot = <span class="mono">${fnum(t.pivot, 6)}</span>.
+      ${piv ? `<br><span class="muted small">Kandidat |a<sub>ik</sub>| pada kolom ${state.k}: <span class="mono">${cand.map((v) => fnum(v, 4)).join(", ")}</span> → terbesar dipilih.</span>` : '<br><span class="muted small">Tanpa pivoting: pivot selalu a<sub>kk</sub> apa adanya.</span>'}</p>
+    <div class="two" style="margin-top:12px">
+      <div class="scroll"><table class="tbl"><thead><tr><th>baris i</th><th>multiplier m<sub>ik</sub></th></tr></thead><tbody>
+        ${t.multipliers.map(([i, m]) => `<tr><td class="l">r${i}</td><td>${fnum(m, 6)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="scroll">${matrixTable(t.A.map((row, i) => [...row, t.b[i]]), { rows: [...Array(8)].map((_, i) => "r" + i), cols: [...HN, "c"],
+        cls: (i, j) => (i === state.k && j === state.k ? "piv" : i === state.k ? "hi" : j === state.k && i > state.k ? "hi" : "") })}</div>
+    </div>
+    <p class="cap">[A | b] sesudah tahap ${state.k}. Baris pivot dan kolom yang dinolkan disorot. Total pertukaran baris: ${r.nswap}.</p></div>
+
+  <div class="block"><h2>3 · Faktor LU: P·A = L·U</h2>
+    <div class="two">
+      <div><p class="small muted" style="margin-bottom:6px">L (segitiga bawah, diagonal 1, isinya multiplier)</p><div class="scroll">${matrixTable(L, { fmt: (v) => fnum(v, 4) })}</div></div>
+      <div><p class="small muted" style="margin-bottom:6px">U (segitiga atas = hasil eliminasi)</p><div class="scroll">${matrixTable(U, { fmt: (v) => fnum(v, 4) })}</div></div>
+    </div>
+    <p class="cap">perm = [${perm.join(", ")}] · galat maks |P·A − L·U| = <span class="mono">${exp(r.pa_lu_err, 2)}</span></p></div>
+
+  <div class="block"><h2>4 · Forward / back substitution dan solusi</h2>
+    <div class="scroll">${matrixTable(h.map((v, i) => [y[i], v]), { rows: HN, cols: ["y = L⁻¹(P·b)", "h = U⁻¹·y"], fmt: (v) => fnum(v, 9) })}</div>
+    <p class="cap">Residual ‖A·h − b‖₂ = <span class="mono">${exp(r.residual, 2)}</span> · selisih maks h(LU) − h(Gauss) = <span class="mono">${exp(r.dh, 2)}</span></p></div>
+
+  <div class="block"><h2>5 · Kondisi matriks</h2>
+    <dl class="kv" style="max-width:420px">
+      <dt>κ₁(A) tanpa normalisasi</dt><dd>${exp(r.cond_raw, 3)}</dd>
+      <dt>κ₁(A) dengan Hartley</dt><dd>${r.cond_hart.toFixed(2)}</dd>
+      <dt>Perbaikan</dt><dd>${exp(r.cond_raw / r.cond_hart)}×</dd></dl>
+    <p class="cap">κ₁(A) = ‖A‖₁‖A⁻¹‖₁; A⁻¹ dihitung dengan satu LU ditambah 8 kali forward/back substitution.</p></div>`;
+  const go = (k) => { state.k = Math.max(0, Math.min(trace.length - 1, k)); renderSpl(); };
+  $("#k-prev").onclick = () => go(state.k - 1);
+  $("#k-next").onclick = () => go(state.k + 1);
+  $("#k-range").oninput = (e) => go(+e.target.value);
+}
+
+/* ------------------------------------------------------------ contoh 3x3 */
+async function renderContoh() {
+  let r;
+  try { r = await api("/api/contoh"); } catch (e) { return serverDown(); }
+  const step = r.steps.map((t) => `<p class="small"><b>Tahap ${t.k}</b>: pivot dari baris ${t.pivot_row}${t.swapped ? " (ditukar)" : ""}, multiplier ${t.multipliers.map(([i, m]) => `m<sub>${i}${t.k}</sub> = ${fnum(m, 4)}`).join(", ")}</p>`).join("");
+  $("#contoh").innerHTML = `<p>A·x = b dengan A = [[2,1,1],[4,3,3],[8,7,9]] dan b = (4, 10, 24). Solusi yang benar adalah (1, 1, 1).</p>${step}
+    <div class="two" style="margin:12px 0"><div class="scroll"><p class="small muted">U</p>${matrixTable(r.U, { fmt: (v) => fnum(v, 4) })}</div>
+    <div class="scroll"><p class="small muted">L (perm = [${r.perm.join(", ")}])</p>${matrixTable(r.L, { fmt: (v) => fnum(v, 4) })}</div></div>
+    <p>Solusi dari L dan U: <span class="mono">x = (${r.x.map((v) => fnum(v, 8)).join(", ")})</span></p>`;
+}
+
+/* ------------------------------------------------------------ pengujian (dijalankan di Python) */
+async function run(btn, status, msg, fn) {
+  btn.disabled = true; if (status) status.textContent = msg;
+  try { await fn(); } catch (e) { serverDown(); if (status) status.textContent = "Server tidak terhubung."; }
+  btn.disabled = false;
+}
+const rowsHtml = (rows, firstLeft = 1) => rows.map((r) => "<tr>" + r.map((v, i) => `<td class="${i < firstLeft ? "l" : ""}">${v}</td>`).join("") + "</tr>").join("");
+
+$("#run-self").addEventListener("click", (e) => run(e.currentTarget, null, "", async () => {
+  const r = await api("/api/selftest");
+  $("#self-out").innerHTML = r.tests.map((x) => `<li><span class="${x.ok ? "ok" : "bad"}" aria-label="${x.ok ? "lulus" : "gagal"}">${x.ok ? "✓" : "✗"}</span><span>${esc(x.name)}${x.detail ? `<small>${esc(x.detail)}</small>` : ""}</span></li>`).join("") +
+    `<li><span></span><b>${r.tests.filter((x) => x.ok).length} dari ${r.tests.length} lulus</b></li>`;
+}));
+
+$("#run-pytest").addEventListener("click", (e) => run(e.currentTarget, $("#pytest-status"), "Menjalankan python -m pytest tests …", async () => {
+  const r = await api("/api/pytest");
+  $("#pytest-status").textContent = r.ok ? "Lulus." : "Ada yang gagal.";
+  $("#pytest-out").textContent = r.output || r.title || "";
+}));
+
+$("#run-sint").addEventListener("click", (e) => run(e.currentTarget, $("#sint-status"), "Python memproses tiga skenario…", async () => {
+  const r = await api("/api/synthetic");
+  $("#sint-out").innerHTML = "<thead><tr><th>skenario</th><th>PSNR LU (dB)</th><th>PSNR Gauss (dB)</th><th>maks |H<sub>LU</sub>−H<sub>Gauss</sub>|</th><th>residual LU</th><th>κ₁(A)</th><th>solve (ms)</th><th>warp (s)</th></tr></thead><tbody>" +
+    rowsHtml(r.rows.map((x) => [esc(x.label), x.psnr_lu.toFixed(2), x.psnr_gauss.toFixed(2), exp(x.dH), exp(x.residual), exp(x.cond, 2), x.t_solve_ms.toFixed(2), x.t_warp_s.toFixed(2)])) + "</tbody>";
+  $("#sint-status").textContent = "Selesai. " + r.note;
+}));
+
+$("#run-piv").addEventListener("click", (e) => run(e.currentTarget, null, "", async () => {
+  const r = await api("/api/pivot", { id: $("#piv-sample").value });
+  $("#piv-out").innerHTML = "<thead><tr><th>metode</th><th>Hartley</th><th>status</th><th>residual</th><th>maks |H − H<sub>LU</sub>|</th></tr></thead><tbody>" +
+    rowsHtml(r.rows.map((x) => [METHOD_NAME[x.method], x.normalize ? "ya" : "tidak",
+      x.ok ? '<span class="ok">berhasil</span>' : `<span class="bad">gagal: pivot ke-${x.step} nol</span>`, x.ok ? exp(x.residual) : "–", x.ok ? exp(x.dH) : "–"]), 3) + "</tbody>";
+}));
+
+$("#run-nyata").addEventListener("click", (e) => run(e.currentTarget, $("#nyata-status"), "Python meluruskan 14 foto…", async () => {
+  const r = await api("/api/real");
+  $("#nyata-out").innerHTML = "<thead><tr><th>foto</th><th>residual</th><th>maks |H<sub>LU</sub>−H<sub>Gauss</sub>|</th><th>κ₁(A) Hartley</th></tr></thead><tbody>" +
+    rowsHtml(r.rows.map((x) => [esc(x.label), exp(x.residual), exp(x.dH), x.cond_hart.toFixed(1)])) + "</tbody>";
+  $("#nyata-thumbs").innerHTML = r.thumbs.map((t) => `<figure><img src="${t.image}" alt="${esc(t.label)}"><figcaption>${esc(t.label)}</figcaption></figure>`).join("");
+  $("#nyata-status").textContent = `Selesai: ${r.rows.length} foto.`;
+}));
+
+/* ------------------------------------------------------------ tab & kerangka */
+function showTab(name) {
+  $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.id === "t-" + name)));
+  $$(".panel").forEach((p) => (p.hidden = p.id !== "p-" + name));
+  if (name === "spl") renderSpl();
+  if (name === "rumus" && !$("#contoh").innerHTML) renderContoh();
+  history.replaceState(null, "", "#" + name);
+  window.scrollTo({ top: 0 });
+}
+$$(".tab").forEach((t) => t.addEventListener("click", () => showTab(t.id.slice(2))));
+$(".tabs").addEventListener("keydown", (e) => {
+  const tabs = $$(".tab"), i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); n.click(); }
+});
+const wide = matchMedia("(min-width:900px)");
+wide.addEventListener("change", () => { $("#railbox").open = wide.matches; });
+if (!wide.matches) $("#railbox").open = false;
+
+(async function init() {
+  if (location.protocol === "file:") {
+    setNotice("Halaman ini hanya tampilan; hitungannya dikerjakan program Python. Jalankan  python web/server.py  lalu buka alamat yang dicetaknya (http://127.0.0.1:8000).", "err");
+    return;
+  }
+  try {
+    const r = await (await fetch("/api/samples")).json();
+    state.samples = r.samples;
+  } catch (e) { return serverDown(); }
+  fillSampleSelects();
+  const hash = location.hash.slice(1);
+  if (["spl", "rumus", "uji"].includes(hash)) showTab(hash);
+  if (state.samples.length) await selectSample(state.samples[0].id);
+})();
+</script>
+</body>
+</html>
